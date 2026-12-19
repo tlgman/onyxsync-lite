@@ -1,0 +1,31 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y luajit zip
+      - run: luajit tests/test.lua
+      - name: Check that every Lua file parses
+        run: for f in *.lua tests/device/*.lua; do luajit -bl "$f" > /dev/null; done
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          grep -q "version = \"$version\"" _meta.lua || { echo "tag does not match _meta.lua"; exit 1; }
+          mkdir -p dist/onyxsync-lite.koplugin
+          cp *.lua LICENSE README.md dist/onyxsync-lite.koplugin/
+          (cd dist && zip -r onyxsync-lite.koplugin.zip onyxsync-lite.koplugin)
+          gh release create "$GITHUB_REF_NAME" dist/onyxsync-lite.koplugin.zip --generate-notes
