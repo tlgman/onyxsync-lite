@@ -1,0 +1,4 @@
+*.log
+*.old
+*.zip
+dist/
