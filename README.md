@@ -49,16 +49,9 @@ e-reader in, accept the debugging prompt on its screen, then run from a clone of
 
 If BOOX has frozen KOReader, the script cannot restart it: open it on the e-reader.
 
-The menu is in **Tools → Synchro Onyx** (the interface is currently in French only). The KOReader
-statistics plugin must be enabled to sync reading time. Disable `onyxbooxsync` if it is installed.
-
-| Menu entry | Meaning |
-|---|---|
-| Synchronisation automatique | Automatic sync |
-| Synchroniser ce livre | Sync this book |
-| Recopier tout l'historique de ce livre | Copy this book's whole history again |
-| Synchroniser ce dossier et ses sous-dossiers | Sync this folder and its subfolders |
-| Voir le journal des erreurs | Show the error log |
+The menu is in **Tools → Onyx sync**. It follows the KOReader language: French, or English for
+any other language. Translations are in `onyxsync_i18n.lua`. The KOReader statistics plugin must be
+enabled to sync reading time. Disable `onyxbooxsync` if it is installed.
 
 ## Troubleshooting
 

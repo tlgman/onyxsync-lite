@@ -89,4 +89,31 @@ eq(pcall(engine.writeHistory, fake{ bulk_result = 0 }, book, rows), false, "part
 local first, last = logic.dayBounds(1700000000000)
 eq(first <= 1700000000000 and last > 1700000000000, true, "day bounds")
 
+-- R08
+local i18n = require("onyxsync_i18n")
+eq(i18n.translator("fr")("Book synced."), "Livre synchronisé.", "french")
+eq(i18n.translator("fr_CA")("Book synced."), "Livre synchronisé.", "regional variant")
+eq(i18n.translator("de")("Book synced."), "Book synced.", "unknown language")
+eq(i18n.translator(nil)("Book synced."), "Book synced.", "no language set")
+
+local function specifiers(text)
+    local found = {}
+    for specifier in text:gmatch("%%%a") do found[#found + 1] = specifier end
+    return table.concat(found)
+end
+
+local used = {}
+for _, path in ipairs({ "main.lua", "_meta.lua" }) do
+    for line in io.lines(path) do
+        for literal in line:gmatch('_%(("[^"]*")%)') do used[#used + 1] = literal end
+    end
+end
+eq(#used >= 14, true, "strings found")
+for _, literal in ipairs(used) do
+    local text = (loadstring or load)("return " .. literal)()
+    local french = i18n.translations.fr[text]
+    eq(french ~= nil, true, "french translation of " .. literal)
+    eq(specifiers(french), specifiers(text), "format of " .. literal)
+end
+
 print(count .. " checks passed")

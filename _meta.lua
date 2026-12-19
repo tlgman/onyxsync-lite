@@ -1,6 +1,6 @@
-local _ = require("gettext")
+local _ = require("onyxsync_i18n").gettext
 return {
-    fullname = _("Synchro Onyx"),
+    fullname = _("Onyx sync"),
     version = "0.1.1",
-    description = _("Envoie la progression et le temps de lecture vers la bibliothèque Onyx."),
+    description = _("Send reading progress and reading time to the Onyx library."),
 }

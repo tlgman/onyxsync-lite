@@ -8,7 +8,7 @@ local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local util = require("util")
-local _ = require("gettext")
+local _ = require("onyxsync_i18n").gettext
 
 local logic = require("onyxsync_logic")
 local engine = require("onyxsync_engine")
@@ -269,12 +269,12 @@ function OnyxSyncLite:syncFolder(dir)
                 "skipped", counts.skipped, "missing", counts.missing, "errors", counts.error)
             local ok, err = pcall(onyx.refreshWidget)
             if not ok then logFailure("widget", err) end
-            show(string.format(_("Synchro terminée : %d livres\n\nMis à jour : %d\nDéjà à jour : %d\nJamais ouverts : %d\nAbsents d'Onyx : %d\nErreurs : %d"),
+            show(string.format(_("Sync complete: %d books\n\nUpdated: %d\nAlready up to date: %d\nNever opened: %d\nNot in Onyx: %d\nErrors: %d"),
                 #books, counts.updated, counts.current, counts.skipped, counts.missing, counts.error))
             return
         end
         if index % 10 == 1 then
-            show(string.format(_("Synchro Onyx : %d / %d"), index, #books))
+            show(string.format(_("Onyx sync: %d / %d"), index, #books))
         end
         local ok, result = pcall(pushClosedBook, path, account)
         if not ok then
@@ -295,25 +295,25 @@ local function showLog()
     local text = file and file:read("*a") or ""
     if file then file:close() end
     if text == "" then
-        UIManager:show(InfoMessage:new{ text = _("Aucune erreur enregistrée.") })
+        UIManager:show(InfoMessage:new{ text = _("No errors recorded.") })
         return
     end
     local TextViewer = require("ui/widget/textviewer")
-    UIManager:show(TextViewer:new{ title = _("Journal Synchro Onyx"), text = text:sub(-6000) })
+    UIManager:show(TextViewer:new{ title = _("Onyx sync log"), text = text:sub(-6000) })
 end
 
 function OnyxSyncLite:addToMainMenu(menu_items)
     local items = {
         {
-            text = _("Synchronisation automatique"),
+            text = _("Automatic sync"),
             checked_func = autoSync,
             callback = function() G_reader_settings:flipNilOrTrue(AUTO_SETTING) end,
         },
     }
     local messages = {
-        ok = _("Livre synchronisé."),
-        missing = _("Ce livre n'est pas dans la bibliothèque Onyx."),
-        error = _("Échec : voir le journal."),
+        ok = _("Book synced."),
+        missing = _("This book is not in the Onyx library."),
+        error = _("Failed: see the log."),
     }
     local function syncBook()
         local result = self:sync()
@@ -321,9 +321,9 @@ function OnyxSyncLite:addToMainMenu(menu_items)
     end
 
     if self.ui.document then
-        table.insert(items, { text = _("Synchroniser ce livre"), callback = syncBook })
+        table.insert(items, { text = _("Sync this book"), callback = syncBook })
         table.insert(items, {
-            text = _("Recopier tout l'historique de ce livre"),
+            text = _("Copy this book's whole history again"),
             callback = function()
                 local snapshot = self:snapshot()
                 if not snapshot then return end
@@ -333,17 +333,17 @@ function OnyxSyncLite:addToMainMenu(menu_items)
         })
     else
         table.insert(items, {
-            text = _("Synchroniser ce dossier et ses sous-dossiers"),
+            text = _("Sync this folder and its subfolders"),
             callback = function()
                 local chooser = self.ui.file_chooser
                 if chooser then self:syncFolder(chooser.path) end
             end,
         })
     end
-    table.insert(items, { text = _("Voir le journal des erreurs"), keep_menu_open = true, callback = showLog })
+    table.insert(items, { text = _("Show the error log"), keep_menu_open = true, callback = showLog })
 
     menu_items.onyxsync_lite = {
-        text = _("Synchro Onyx") .. " " .. (self.version or ""),
+        text = _("Onyx sync") .. " " .. (self.version or ""),
         sorting_hint = "tools",
         sub_item_table = items,
     }
