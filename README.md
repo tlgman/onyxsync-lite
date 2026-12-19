@@ -1,50 +1,71 @@
 # onyxsync-lite
 
-Plugin KOReader pour les liseuses Onyx BOOX : envoie la progression et le temps de lecture vers
-la bibliothèque et les statistiques Onyx. **Aucune application Android à installer.**
+A KOReader plugin for Onyx BOOX e-readers that sends reading progress and reading time to the
+Onyx library and statistics. **No Android app to install.**
 
-## Ce qu'il fait
+## Origin
 
-- Met à jour la progression, le statut (en cours, terminé) et la date de dernière lecture.
-- Recopie le temps passé par page depuis les statistiques de KOReader, sans doublon.
-- Synchronise toutes les 5 pages, à la fermeture, à la mise en veille et en fin de livre.
-- Synchronise à la demande un dossier et ses sous-dossiers.
+This plugin is inspired by [onyxbooxsync.koplugin](https://github.com/Tukks/onyxbooxsync.koplugin)
+by Tukks, who worked out how to reach the Onyx databases. The difference: there is no Android
+companion app, everything runs inside KOReader, in Lua.
 
-Il ne remet jamais un livre à « non lu », et le scan d'un dossier n'écrase pas une lecture plus
-récente connue d'Onyx.
+The original plugin moved to a companion app after running into instability when writing to Onyx
+directly from Lua ([issue #1](https://github.com/Tukks/onyxbooxsync.koplugin/issues/1):
+intermittent `DeadObjectException` and `FAILED BINDER TRANSACTION`). I did **not** observe this
+instability on my **BOOX Go 10.3 Gen 2 Lumi** (Android 15, KOReader v2026.07.2), including a run
+of 1000 write and read cycles with a preliminary prototype. This is a short test on a single
+device: a frozen or killed Onyx service and long-term use have not been specifically tested.
+
+## Features
+
+- Updates progress, status (reading, finished) and last read date.
+- Copies the time spent on each page from KOReader statistics, without duplicates.
+- Syncs every 5 pages, when a book is closed, on suspend and at the end of a book.
+- Syncs a folder and its subfolders on demand.
+
+It never resets a book to "unread", and a folder sync does not overwrite a more recent reading
+already known by Onyx.
 
 ## Installation
 
-1. Téléchargez `onyxsync-lite.koplugin.zip` depuis la dernière release.
-2. Décompressez-le dans `koreader/plugins/` sur la liseuse.
-3. Redémarrez KOReader.
+1. Download `onyxsync-lite.koplugin.zip` from the
+   [latest release](https://github.com/tlgman/onyxsync-lite/releases/latest).
+2. Unzip it into `koreader/plugins/` on the e-reader.
+3. Restart KOReader.
 
-Depuis un PC avec ADB : `./install.ps1`.
+From a computer with ADB: `./install.ps1` (PowerShell).
 
-Le menu est dans **Outils → Synchro Onyx**. Le plugin de statistiques de KOReader doit être actif
-pour le temps de lecture. Désactivez `onyxbooxsync` s'il est installé.
+The menu is in **Tools → Synchro Onyx** (the interface is currently in French only). The KOReader
+statistics plugin must be enabled to sync reading time. Disable `onyxbooxsync` if it is installed.
 
-## En cas de problème
+| Menu entry | Meaning |
+|---|---|
+| Synchronisation automatique | Automatic sync |
+| Synchroniser ce livre | Sync this book |
+| Recopier tout l'historique de ce livre | Copy this book's whole history again |
+| Synchroniser ce dossier et ses sous-dossiers | Sync this folder and its subfolders |
+| Voir le journal des erreurs | Show the error log |
 
-**Voir le journal des erreurs** dans le menu (fichier `koreader/onyxsync-lite/errors.log`).
-Un livre absent de la bibliothèque Onyx n'est pas synchronisé.
+## Troubleshooting
 
-## Limites
+Open the error log from the menu (file `koreader/onyxsync-lite/errors.log`).
+A book that is not in the Onyx library is not synced.
 
-- Testé sur une seule liseuse : BOOX Go 10.3 Gen 2, Android 15, KOReader v2026.07.2.
-- Pour le scan d'un dossier, la date de lecture est celle du fichier de suivi KOReader (`.sdr`).
-- Les bases Onyx ne sont pas une interface publique : une mise à jour BOOX peut les modifier.
+## Limitations
 
-## Développement
+- Tested on one device only: BOOX Go 10.3 Gen 2 Lumi.
+- For a folder sync, the read date is the one of the KOReader sidecar file (`.sdr`).
+- The Onyx databases are not a public interface: a BOOX update may change them.
+
+## Development
 
 ```sh
-luajit tests/test.lua   # ou : pandoc lua tests/test.lua
+luajit tests/test.lua   # or: pandoc lua tests/test.lua
 ```
 
-La vérification sur liseuse est dans `tests/device/`. Pour publier : changez la version dans
-`_meta.lua`, commitez, puis poussez le tag `vX.Y.Z`.
+The on-device check is in `tests/device/`. To publish a release: bump the version in
+`_meta.lua`, commit, then push the `vX.Y.Z` tag.
 
-## Licence
+## License
 
-MIT. Dérivé de [onyxbooxsync.koplugin](https://github.com/Tukks/onyxbooxsync.koplugin) de Tukks,
-qui a décrit l'accès aux bases Onyx.
+MIT. See [LICENSE](LICENSE).
