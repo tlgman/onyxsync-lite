@@ -33,7 +33,21 @@ already known by Onyx.
 2. Unzip it into `koreader/plugins/` on the e-reader.
 3. Restart KOReader.
 
-From a computer with ADB: `./install.ps1` (PowerShell).
+### Install from a computer over USB
+
+This method requires **USB debugging to be enabled** on the e-reader (Android developer options),
+and [ADB](https://developer.android.com/tools/releases/platform-tools) on the computer. Plug the
+e-reader in, accept the debugging prompt on its screen, then run from a clone of this repository:
+
+```sh
+./install.sh --restart     # Linux, macOS
+```
+
+```powershell
+./install.ps1 -Restart     # Windows (PowerShell)
+```
+
+If BOOX has frozen KOReader, the script cannot restart it: open it on the e-reader.
 
 The menu is in **Tools → Synchro Onyx** (the interface is currently in French only). The KOReader
 statistics plugin must be enabled to sync reading time. Disable `onyxbooxsync` if it is installed.
